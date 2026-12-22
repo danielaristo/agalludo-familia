@@ -256,7 +256,7 @@ function aplicar(o){
   return o.x>0?`¡Suma ${o.x}! 🎉`:`¡Resta ${-o.x}! 😅`;
 }
 /* Sorteo de nombres antes de empezar: reutiliza la ventana de la ruleta */
-const NOMBRES=["Equipo Pecueca","Los Buñuelos","Los Juanetes","Las Lagañas","Los Chicharrones","Los Gorreros","Las Chanclas Voladoras","Los Sobaquitos","Los Eructos","Las Babas Dormidas","Los Calzones Rotos","Los Pedorros","Las Verrugas","Los Barrigones","Los Guayabos","Las Tías Metidas"];
+const NOMBRES=["Equipo Pecueca","Los Buñuelos","Los Juanetes","Las Lagañas","Los Chicharrones","Los Gorreros","Las Chanclas Voladoras","Los Sobaquitos","Los Eructos","Las Babas Dormidas","Los Calzones Rotos","Los Pedorros","Las Verrugas","Los Barrigones","Los Guayabos","Las Tías Metidas","Los Dormilones","Las Tías Chismosas","Los Perezosos"];
 let sorteo=null;
 function sortear(){
   sorteo={total:+$("cEquipos").value,libres:mezcla(NOMBRES),listos:[]};
