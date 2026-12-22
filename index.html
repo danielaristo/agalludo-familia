@@ -107,7 +107,7 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
 
 <section id="setup">
   <div class="sorteo">
-    <label>¿Cuántos equipos? <select id="cEquipos"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+    <label>¿Cuántos equipos? <select id="cEquipos"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
     <button onclick="sortear()">🎡 Sortear nombres</button>
   </div>
   <label for="names"><b>Equipos</b> (un nombre por línea)</label>
@@ -256,7 +256,7 @@ function aplicar(o){
   return o.x>0?`¡Suma ${o.x}! 🎉`:`¡Resta ${-o.x}! 😅`;
 }
 /* Sorteo de nombres antes de empezar: reutiliza la ventana de la ruleta */
-const NOMBRES=["Equipo Pecueca","Los Buñuelos","Los Juanetes","Las Lagañas","Los Chicharrones","Los Gorreros","Las Chanclas Voladoras","Los Sobaquitos","Los Eructos","Las Babas Dormidas","Los Calzones Rotos","Los Pedorros","Las Verrugas","Los Barrigones","Los Guayabos","Las Tías Metidas","Los Dormilones","Las Tías Chismosas","Los Perezosos"];
+const NOMBRES=["Equipo Pecueca","Los Buñuelos","Los Dormilones","Las Tías Chismosas","Los Perezosos","Equipo Mentira","Los Flojos","Los Colados","Equipo Excusas"];
 let sorteo=null;
 function sortear(){
   sorteo={total:+$("cEquipos").value,libres:mezcla(NOMBRES),listos:[]};
@@ -265,7 +265,7 @@ function sortear(){
 function prepararNombre(){
   const l=sorteo.libres,p=360/l.length;
   $("rueda").innerHTML=l.map((n,k)=>{const a=k*p;
-    return `<path d="M0 0L${pt(a,98)}A98 98 0 0 1 ${pt(a+p,98)}Z" fill="${["#c0392b","#3f7d3a","#24577a","#8a6d0f","#6b3f80"][k%5]}" stroke="#f6f1e3" stroke-width="1"/><text transform="rotate(${a+p/2-90}) translate(94 0)" text-anchor="end" dominant-baseline="middle" font-size="7.4" font-weight="700" fill="#fff">${n}</text>`}).join("");
+    return `<path d="${l.length>1?`M0 0L${pt(a,98)}A98 98 0 0 1 ${pt(a+p,98)}Z`:"M0 -98A98 98 0 1 1 0 98A98 98 0 1 1 0 -98Z"}" fill="${["#c0392b","#3f7d3a","#24577a","#8a6d0f","#6b3f80"][k%5]}" stroke="#f6f1e3" stroke-width="1"/><text transform="rotate(${a+p/2-90}) translate(94 0)" text-anchor="end" dominant-baseline="middle" font-size="7.4" font-weight="700" fill="#fff">${n}</text>`}).join("");
   $("quien").textContent=`Equipo ${sorteo.listos.length+1} de ${sorteo.total}`;$("res").textContent="";
   $("bGirar").disabled=false;$("bGirar").classList.remove("hide");$("bSeguir").classList.add("hide");
 }
