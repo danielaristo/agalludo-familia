@@ -235,9 +235,9 @@ function aplicar(o){
   }
   if(o.k==="otra")return "¡Vuelve a girar! 🔁";
   if(o.k==="total"){
-    const n=Math.min(o.x,p.s);p.s-=n;G.estado="juega";G.tipo="bad";
-    G.msg=n?`La ruleta resta ${n} de los puntos guardados`:"No hay puntos guardados para restar";
-    return n?`¡Resta ${n} del total! 😱`:"No tiene puntos guardados 😌";
+    const n=Math.min(o.x,p.s);p.s-=n;G.acc=0;G.estado="cierre";G.tipo="bad";
+    G.msg=n?`Se acaba el turno: resta ${n} del total y queda con ${p.s}`:"Se acaba el turno: no hay puntos guardados para restar";
+    return n?`¡Fin del turno y resta ${n} del total! 😱`:"¡Fin del turno! 😅";
   }
   if(o.k==="robo"){
     if(!G.players.some((q,i)=>i!==G.i&&q.s>0)){G.estado="juega";G.msg="No hay puntos para robar todavía";G.tipo="";return "Nadie tiene puntos para robar 🙃"}
