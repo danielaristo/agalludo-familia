@@ -97,6 +97,7 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
   #bGirar,#bSeguir{font-size:1.6rem;padding:18px 48px}
 }
 #turno{font-weight:600;font-size:1.2rem;opacity:.85}
+.sorteo{display:flex;gap:16px;justify-content:center;align-items:center;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -105,6 +106,10 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
 </header>
 
 <section id="setup">
+  <div class="sorteo">
+    <label>¿Cuántos equipos? <select id="cEquipos"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+    <button onclick="sortear()">🎡 Sortear nombres</button>
+  </div>
   <label for="names"><b>Equipos</b> (un nombre por línea)</label>
   <textarea id="names" placeholder="Los Renos&#10;Los Duendes"></textarea>
   <label><input type="checkbox" id="mezclar" checked> Sortear el orden de los turnos</label>
@@ -151,6 +156,7 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
   <div id="res" aria-live="polite"></div>
   <button id="bGirar" onclick="girar()">Girar la ruleta</button>
   <button id="bSeguir" class="hide" onclick="cerrar()">Continuar ▶</button>
+  <div id="cancelar" class="hide"><button class="sec" onclick="salirSorteo()">Cancelar</button></div>
 </div></div>
 
 <script>
@@ -249,7 +255,49 @@ function aplicar(o){
   if(p.s+G.acc>=META)ganar(G.i);
   return o.x>0?`¡Suma ${o.x}! 🎉`:`¡Resta ${-o.x}! 😅`;
 }
+/* Sorteo de nombres antes de empezar: reutiliza la ventana de la ruleta */
+const NOMBRES=["Los Buñuelos","Las Natillas","Los Tamales Bravos","Los Renos Dormidos","Las Tías Chismosas","Los Primos Gorrones","Los Abuelos Turbo","Los Colados","Las Panderetas","Los Trasnochados","Los Come Hojuelas","Las Maracas Locas","Los Duendes Flojos","Los Recalentados","Las Luces Fundidas","Los Sin Regalo"];
+let sorteo=null;
+function sortear(){
+  sorteo={total:+$("cEquipos").value,libres:mezcla(NOMBRES),listos:[]};
+  $("velo").classList.remove("hide");$("cancelar").classList.remove("hide");prepararNombre();
+}
+function prepararNombre(){
+  const l=sorteo.libres,p=360/l.length;
+  $("rueda").innerHTML=l.map((n,k)=>{const a=k*p;
+    return `<path d="M0 0L${pt(a,98)}A98 98 0 0 1 ${pt(a+p,98)}Z" fill="${["#c0392b","#3f7d3a","#24577a","#8a6d0f","#6b3f80"][k%5]}" stroke="#f6f1e3" stroke-width="1"/><text transform="rotate(${a+p/2-90}) translate(94 0)" text-anchor="end" dominant-baseline="middle" font-size="7.4" font-weight="700" fill="#fff">${n}</text>`}).join("");
+  $("quien").textContent=`Equipo ${sorteo.listos.length+1} de ${sorteo.total}`;$("res").textContent="";
+  $("bGirar").disabled=false;$("bGirar").classList.remove("hide");$("bSeguir").classList.add("hide");
+}
+function girarNombre(){
+  const actual=sorteo;if($("bGirar").disabled)return;$("bGirar").disabled=true;
+  const l=actual.libres,k=Math.floor(Math.random()*l.length),paso=360/l.length;
+  GIRO+=1800+(((360-(k+.5)*paso)-GIRO%360)%360+360)%360;
+  $("rueda").style.transform=`rotate(${GIRO}deg)`;
+  setTimeout(()=>{
+    if(sorteo!==actual)return;
+    const n=l.splice(k,1)[0];actual.listos.push(n);
+    $("res").textContent=`Equipo ${actual.listos.length}: ${n}`;
+    $("bGirar").classList.add("hide");$("bSeguir").classList.remove("hide");
+    $("bSeguir").textContent=actual.listos.length<actual.total?"Siguiente equipo ▶":"Ver los equipos ▶";
+  },3300);
+}
+function seguirSorteo(){
+  if(sorteo.listos.length<sorteo.total&&!sorteo.fin)return prepararNombre();
+  if(!sorteo.fin){
+    sorteo.fin=true;$("names").value=sorteo.listos.join("\n");$("mezclar").checked=false;
+    $("quien").textContent="Los equipos";$("marco").classList.add("hide");
+    $("res").innerHTML=sorteo.listos.map((n,i)=>`<div>${i+1}. ${n}</div>`).join("");
+    $("bSeguir").textContent="Empezar a jugar ▶";return;
+  }
+  salirSorteo();empezar();
+}
+function salirSorteo(){
+  sorteo=null;$("velo").classList.add("hide");$("marco").classList.remove("hide");
+  $("cancelar").classList.add("hide");$("bSeguir").textContent="Continuar ▶";
+}
 function girar(){
+  if(sorteo)return girarNombre();
   if(!G||G.estado!=="ruleta"||girando)return;
   girando=true;$("bGirar").disabled=true;
   const l=casillas(),k=Math.floor(Math.random()*l.length),paso=360/l.length;
@@ -262,7 +310,7 @@ function girar(){
     pintar();
   },3300);
 }
-function cerrar(){girando=false;$("velo").classList.add("hide");pintar()}
+function cerrar(){if(sorteo)return seguirSorteo();girando=false;$("velo").classList.add("hide");pintar()}
 function avanzar(){
   G.i=(G.i+1)%G.players.length;if(G.i===0)G.vuelta++;
   G.acc=0;G.tiradas=[];G.estado="juega";G.msg="";G.tipo="";
