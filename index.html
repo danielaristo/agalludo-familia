@@ -72,7 +72,6 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
 #marco:before{content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:14px solid transparent;border-top:26px solid var(--crema);z-index:2}
 #rueda{display:block;width:100%;transition:transform 3.2s cubic-bezier(.15,.75,.15,1)}
 #res{font:700 1.6rem Georgia,serif;min-height:42px;margin-bottom:10px}
-#lanza{font-weight:600;font-size:1.4rem}
 /* iPad en vertical: una columna, dado en una fila y marcador en dos columnas */
 @media(orientation:portrait) and (min-width:700px){
   body{font-size:18px}
@@ -97,6 +96,7 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
   #res{font-size:2rem}
   #bGirar,#bSeguir{font-size:1.6rem;padding:18px 48px}
 }
+#turno{font-weight:600;font-size:1.2rem;opacity:.85}
 </style>
 </head>
 <body>
@@ -105,8 +105,8 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
 </header>
 
 <section id="setup">
-  <label for="names"><b>Equipos</b> (uno por línea; los integrantes son opcionales)</label>
-  <textarea id="names" placeholder="Los Renos: Ana, Pedro, Sofía&#10;Los Duendes: Luis, Marta, Juan"></textarea>
+  <label for="names"><b>Equipos</b> (un nombre por línea)</label>
+  <textarea id="names" placeholder="Los Renos&#10;Los Duendes"></textarea>
   <label><input type="checkbox" id="mezclar" checked> Sortear el orden de los turnos</label>
   <label>Meta de puntos <select id="cMeta"><option>30</option><option selected>40</option><option>50</option><option>60</option></select></label>
   <div id="err"></div>
@@ -117,8 +117,8 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
   <div id="main">
     <div id="juego" style="display:contents">
       <div id="fase"></div>
+      <div id="turno">Tira el equipo</div>
       <div id="jug"></div>
-      <div id="lanza"></div>
       <div class="cifras">
         <div><small>Puntos guardados</small><b id="total">0</b></div>
         <div class="turno"><small>En este turno</small><b id="acc">0</b></div>
@@ -169,11 +169,10 @@ let G=null, HIST=[], seguro=0;
 $("dados").innerHTML=[1,2,3,4,5,6].map(v=>`<button class="${MALOS.includes(v)?"mal":v===6?"ruleta":""}" onclick="dado(${v})" aria-label="Salió ${v}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${PIPS[v].includes(k)?"on":""}"></i>`).join("")}</button>`).join("");
 
 function nuevo(names){
-  return {meta:+$("cMeta").value,players:($("mezclar").checked?mezcla(names):names).map(e=>({n:e.n,m:e.m,s:0})),i:0,vuelta:1,acc:0,tiradas:[],estado:"juega",msg:"",tipo:""};
+  return {meta:+$("cMeta").value,players:($("mezclar").checked?mezcla(names):names).map(e=>({n:e.n,s:0})),i:0,vuelta:1,acc:0,tiradas:[],estado:"juega",msg:"",tipo:""};
 }
 function empezar(){
-  const equipos=$("names").value.split("\n").map(l=>{const i=l.indexOf(":");
-    return {n:(i<0?l:l.slice(0,i)).trim(),m:i<0?[]:l.slice(i+1).split(",").map(x=>x.trim()).filter(Boolean)}}).filter(e=>e.n);
+  const equipos=$("names").value.split("\n").map(l=>({n:l.trim()})).filter(e=>e.n);
   const names=equipos.map(e=>e.n);
   if(names.length<2){$("err").textContent="Escribe al menos 2 equipos.";return}
   if(names.length>30){$("err").textContent="Máximo 30 equipos.";return}
@@ -276,7 +275,7 @@ function reiniciar(){
   if(!seguro){b.textContent="¿Seguro? Toca otra vez";seguro=setTimeout(()=>{seguro=0;b.textContent="Reiniciar todo"},3000);return}
   clearTimeout(seguro);seguro=0;b.textContent="Reiniciar todo";G=null;HIST=[];pintar();
 }
-function revancha(){const n=G.players.map(p=>({n:p.n,m:p.m}));G=nuevo(n);HIST=[];pintar()}
+function revancha(){const n=G.players.map(p=>({n:p.n}));G=nuevo(n);HIST=[];pintar()}
 
 function pintar(){
   try{G?localStorage.setItem(KEY,JSON.stringify({G,HIST:HIST.slice(-60)})):localStorage.removeItem(KEY)}catch(e){}
@@ -293,7 +292,7 @@ function pintar(){
   const p=G.players[G.estado==="fin"?G.gana??G.i:G.i],fin=G.estado==="fin",juega=G.estado==="juega";
   $("juego").style.display=fin?"none":"contents";$("fin").classList.toggle("hide",!fin);
   $("fase").textContent=`Vuelta ${G.vuelta} · Sigue: ${G.players[(G.i+1)%G.players.length].n}`;
-  $("jug").textContent=p.n;$("lanza").textContent=p.m.length?`🎲 Tira: ${p.m[(G.vuelta-1)%p.m.length]}`:"";$("total").textContent=p.s;$("acc").textContent=G.acc;
+  $("jug").textContent=p.n;$("total").textContent=p.s;$("acc").textContent=G.acc;
   $("tiradas").textContent=G.tiradas.length?`Tiradas: ${G.tiradas.join(" · ")}`+(G.acc?` — si se planta queda con ${p.s+G.acc}`:""):`Le faltan ${META-p.s} para ganar`;
   $("msg").textContent=G.msg;$("msg").className=G.tipo;$("msg").classList.toggle("hide",!G.msg);
   $("ayuda").classList.toggle("hide",!juega);$("dados").classList.toggle("hide",!juega);
