@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agalludo</title>
+<style>
+:root{--verde:#0b3d2e;--verde2:#0f4b39;--crema:#f6f1e3;--oro:#c9a227;--rojo:#c0392b;--tinta:#1d2a24;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--verde);color:var(--crema);font:16px/1.4 "Segoe UI",system-ui,sans-serif}
+h1,h2{font-family:Georgia,serif;margin:0}
+button{font:600 1.15rem "Segoe UI",system-ui,sans-serif;cursor:pointer;border:0;border-radius:40px;padding:14px 34px;background:var(--oro);color:var(--verde);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.3;cursor:default}
+button.sec{background:transparent;color:var(--crema);border:2px solid #ffffff55;font-size:.95rem;padding:8px 20px}
+.hide{display:none!important}
+header{display:flex;align-items:center;gap:16px;padding:10px 18px;flex-wrap:wrap}
+header .logo{width:128px;height:68px;border-radius:8px;box-shadow:0 2px 8px #0007}
+header h1{font-size:1.9rem;letter-spacing:.06em}
+header p{margin:0;opacity:.85}
+
+#setup{max-width:700px;margin:0 auto;padding:10px 18px 30px;text-align:center;display:grid;gap:12px}
+textarea{width:100%;height:280px;font:inherit;font-size:18px;padding:12px;border-radius:10px;border:0;background:var(--crema);color:var(--tinta)}
+#setup label{display:flex;gap:8px;justify-content:center;align-items:center}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--oro)}
+#err{color:#ffb4a8;font-weight:600;min-height:24px}
+
+#game{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;padding:0 18px 18px;align-items:start}
+#main{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;min-width:0}
+#fase{font-weight:600;font-size:.9rem;letter-spacing:.2em;text-transform:uppercase;color:var(--oro)}
+#jug{font:700 clamp(2.2rem,5.5vw,4rem) Georgia,serif;line-height:1.1;overflow-wrap:anywhere}
+.cifras{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.cifras div{background:var(--verde2);border-radius:14px;padding:6px 22px;min-width:150px}
+.cifras small{display:block;opacity:.75;letter-spacing:.1em;text-transform:uppercase;font-size:.72rem}
+.cifras b{font:700 clamp(2.4rem,6vw,4rem) Georgia,serif;line-height:1.15}
+.cifras .turno{background:var(--crema);color:var(--tinta)}
+#tiradas{min-height:24px;opacity:.85}
+#msg{min-height:48px;font:700 clamp(1.3rem,3vw,1.9rem) Georgia,serif;display:flex;align-items:center;justify-content:center}
+#msg.bad{color:#ffb4a8}#msg.good{color:#bfe8b4}
+#dados{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%;max-width:660px}
+#dados button{background:#fffdf7;border:5px solid var(--oro);border-radius:18px;padding:12%;aspect-ratio:1;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr)}
+#dados button.mal{background:#f3b5ab;border-color:var(--rojo)}
+#dados i{width:76%;aspect-ratio:1;border-radius:50%;align-self:center;justify-self:center}
+#dados i.on{background:var(--tinta)}
+#dados button.mal i.on{background:#7a1208}
+.ayuda{opacity:.7;font-size:.9rem}
+.ctl{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+#bPlantar,#next{font-size:1.5rem;padding:16px 40px}
+#bPlantar{background:var(--crema)}
+
+#board{background:var(--verde2);border-radius:14px;padding:12px;max-height:calc(100vh - 110px);overflow:auto}
+#board h2{font-size:1.1rem;margin-bottom:6px;color:var(--oro)}
+.row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:2px 8px;padding:5px 8px;border-radius:8px;align-items:center}
+.row span{overflow-wrap:anywhere}
+.row em{font-style:normal;opacity:.7;font-size:.85rem}
+.row b{font:700 1.2rem Georgia,serif;text-align:right}
+.row .barra{grid-column:1/-1;height:5px;border-radius:3px;background:#00000040;overflow:hidden}
+.row .barra i{display:block;height:100%;background:var(--oro)}
+.row.cur{background:var(--oro);color:var(--verde)}
+.row.cur .barra i{background:var(--verde)}
+#tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+#fin{text-align:center;padding:20px 10px}
+#fin .t{font:700 1rem Georgia,serif;letter-spacing:.3em;color:var(--oro)}
+#fin .n{font:700 clamp(3rem,9vw,6rem) Georgia,serif;margin:6px 0;overflow-wrap:anywhere}
+@media(max-width:820px){#game{grid-template-columns:1fr}#board{max-height:none}#dados{grid-template-columns:repeat(3,minmax(0,1fr));max-width:360px}}
+#dados button.ruleta{background:#ffe9a6}
+select{font:inherit;padding:4px 10px;border-radius:8px}
+#velo{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9;padding:12px}
+#caja{background:var(--verde2);border:4px solid var(--oro);border-radius:22px;padding:16px;text-align:center;max-width:460px;width:100%;max-height:96vh;overflow:auto}
+#marco{position:relative;width:min(340px,70vw,52vh);margin:14px auto}
+#marco:before{content:"";position:absolute;left:50%;top:-8px;transform:translateX(-50%);border:14px solid transparent;border-top:26px solid var(--crema);z-index:2}
+#rueda{display:block;width:100%;transition:transform 3.2s cubic-bezier(.15,.75,.15,1)}
+#res{font:700 1.6rem Georgia,serif;min-height:42px;margin-bottom:10px}
+#lanza{font-weight:600;font-size:1.4rem}
+/* iPad en vertical: una columna, dado en una fila y marcador en dos columnas */
+@media(orientation:portrait) and (min-width:700px){
+  body{font-size:18px}
+  header{justify-content:center;text-align:center;padding:14px 18px 8px}
+  header h1{font-size:2.1rem}
+  #setup{padding-top:24px;gap:18px}
+  textarea{height:360px;font-size:22px}
+  #game{grid-template-columns:minmax(0,1fr);gap:14px;padding:0 20px 20px}
+  #main{gap:10px}
+  #jug{font-size:3.6rem}
+  .cifras div{min-width:240px}
+  .cifras b{font-size:4.2rem}
+  #dados{grid-template-columns:repeat(6,minmax(0,1fr));max-width:none;gap:12px;margin:4px 0}
+  .ctl button{min-height:68px}
+  #board{max-height:none}
+  #rows{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+  #tools{justify-content:center}
+  #tools button{min-height:48px}
+  #caja{max-width:640px;padding:24px}
+  #marco{width:min(560px,76vw,58vh)}
+  #quien{font-size:2rem}
+  #res{font-size:2rem}
+  #bGirar,#bSeguir{font-size:1.6rem;padding:18px 48px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>🎲 AGALLUDO en familia</h1><p>Gana el primero que llegue a <b id="metaTxt">40</b>. Con <b>1</b> se pierde el turno. Con <b>6</b> gira la ruleta.</p></div>
+</header>
+
+<section id="setup">
+  <label for="names"><b>Equipos</b> (uno por línea; los integrantes son opcionales)</label>
+  <textarea id="names" placeholder="Los Renos: Ana, Pedro, Sofía&#10;Los Duendes: Luis, Marta, Juan"></textarea>
+  <label><input type="checkbox" id="mezclar" checked> Sortear el orden de los turnos</label>
+  <label>Meta de puntos <select id="cMeta"><option>30</option><option selected>40</option><option>50</option><option>60</option></select></label>
+  <div id="err"></div>
+  <div><button onclick="empezar()">Empezar</button></div>
+</section>
+
+<section id="game" class="hide">
+  <div id="main">
+    <div id="juego" style="display:contents">
+      <div id="fase"></div>
+      <div id="jug"></div>
+      <div id="lanza"></div>
+      <div class="cifras">
+        <div><small>Puntos guardados</small><b id="total">0</b></div>
+        <div class="turno"><small>En este turno</small><b id="acc">0</b></div>
+      </div>
+      <div id="tiradas"></div>
+      <div id="msg"></div>
+      <div class="ayuda" id="ayuda">Tira el dado y toca el número que salió</div>
+      <div id="dados"></div>
+      <div class="ctl">
+        <button id="bPlantar" onclick="plantar()">✋ Plantarse</button>
+        <button id="next" onclick="siguiente()">Siguiente equipo ▶</button>
+        <button id="bSaltar" class="sec" onclick="saltar()">Saltar turno</button>
+      </div>
+    </div>
+    <div id="fin" class="hide"></div>
+  </div>
+  <aside id="board">
+    <h2>Marcador · meta 40</h2>
+    <div id="rows"></div>
+    <div id="tools">
+      <button class="sec" id="bDeshacer" onclick="deshacer()">↩ Deshacer</button>
+      <button class="sec" id="bReiniciar" onclick="reiniciar()">Reiniciar todo</button>
+    </div>
+  </aside>
+</section>
+
+<div id="velo" class="hide"><div id="caja">
+  <h2 id="quien"></h2>
+  <div id="marco"><svg id="rueda" viewBox="-100 -100 200 200" aria-label="Ruleta"></svg></div>
+  <div id="res" aria-live="polite"></div>
+  <button id="bGirar" onclick="girar()">Girar la ruleta</button>
+  <button id="bSeguir" class="hide" onclick="cerrar()">Continuar ▶</button>
+</div></div>
+
+<script>
+const MALOS=[1], KEY="familiaAgalludoEquipos";
+const VERDE="#3f7d3a",ROJO="#c0392b";
+const PREMIOS=[
+  {t:"+1",x:1,c:VERDE},{t:"−1",x:-1,c:ROJO},{t:"+2",x:2,c:VERDE},{t:"−2",x:-2,c:ROJO},
+  {t:"Regala 3",k:"regala",c:"#8a6d0f"},{t:"Robo",k:"robo",c:"#6b3f80"},{t:"−3",x:-3,c:ROJO},{t:"Pierde",k:"pierde",c:"#222"},{t:"Planta",k:"planta",c:"#24577a"}];
+let META=40, GIRO=0, girando=false;
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mezcla=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let G=null, HIST=[], seguro=0;
+
+$("dados").innerHTML=[1,2,3,4,5,6].map(v=>`<button class="${MALOS.includes(v)?"mal":v===6?"ruleta":""}" onclick="dado(${v})" aria-label="Salió ${v}">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${PIPS[v].includes(k)?"on":""}"></i>`).join("")}</button>`).join("");
+
+function nuevo(names){
+  return {meta:+$("cMeta").value,players:($("mezclar").checked?mezcla(names):names).map(e=>({n:e.n,m:e.m,s:0})),i:0,vuelta:1,acc:0,tiradas:[],estado:"juega",msg:"",tipo:""};
+}
+function empezar(){
+  const equipos=$("names").value.split("\n").map(l=>{const i=l.indexOf(":");
+    return {n:(i<0?l:l.slice(0,i)).trim(),m:i<0?[]:l.slice(i+1).split(",").map(x=>x.trim()).filter(Boolean)}}).filter(e=>e.n);
+  const names=equipos.map(e=>e.n);
+  if(names.length<2){$("err").textContent="Escribe al menos 2 equipos.";return}
+  if(names.length>30){$("err").textContent="Máximo 30 equipos.";return}
+  if(new Set(names.map(n=>n.toLowerCase())).size!==names.length){$("err").textContent="Hay equipos con el mismo nombre.";return}
+  $("err").textContent="";G=nuevo(equipos);HIST=[];pintar();
+}
+const anotar=()=>HIST.push(JSON.stringify(G));
+function dado(v){
+  if(!G||G.estado!=="juega")return;
+  anotar();const p=G.players[G.i];G.tiradas.push(v);
+  if(MALOS.includes(v)){
+    const perd=G.acc;G.acc=0;G.estado="cierre";G.tipo="bad";
+    G.msg=perd?`¡Salió ${v}! Pierde ${perd} punto${perd===1?"":"s"}`:`¡Salió ${v}! Se acabó el turno`;
+  }else if(v===6){
+    G.estado="ruleta";G.msg="";G.tipo="";
+  }else{
+    G.acc+=v;G.msg="";G.tipo="";
+    if(p.s+G.acc>=META){p.s+=G.acc;G.acc=0;G.estado="fin"}
+  }
+  pintar();
+}
+function plantar(){
+  if(!G||G.estado!=="juega"||!G.tiradas.length)return;
+  anotar();const p=G.players[G.i],g=G.acc;p.s+=g;G.acc=0;G.estado="cierre";G.tipo="good";
+  G.msg=`¡${p.n} suma ${g} y queda con ${p.s}!`;pintar();
+}
+const otros=()=>G.players.map((q,i)=>({t:q.n,i,c:["#24577a","#8a6d0f","#6b3f80","#3f7d3a","#a0522d"][i%5]})).filter(o=>o.i!==G.i&&(G.regalo!=="robo"||G.players[o.i].s>0));
+/* Con pocos equipos se repiten las casillas para que la rueda se vea como ruleta */
+function casillas(){
+  if(!G.regalo)return PREMIOS;
+  const o=otros();let l=o;while(l.length<4)l=l.concat(o);return l;
+}
+const pt=(a,r)=>[r*Math.sin(a*Math.PI/180),-r*Math.cos(a*Math.PI/180)].map(n=>n.toFixed(2)).join(" ");
+function dibujar(){
+  const l=casillas(),p=360/l.length;
+  $("rueda").innerHTML=l.map((o,k)=>{const a=k*p,largo=o.t.length>2,t=o.t.length>11?o.t.slice(0,10)+"…":o.t;
+    return `<path d="M0 0L${pt(a,98)}A98 98 0 0 1 ${pt(a+p,98)}Z" fill="${o.c}" stroke="#f6f1e3" stroke-width="1.5"/><text transform="rotate(${a+p/2-90}) translate(${largo?60:70} 0)${largo?"":" rotate(90)"}" text-anchor="middle" dominant-baseline="middle" font-size="${largo?12:21}" font-weight="700" fill="#fff">${esc(t)}</text>`}).join("");
+}
+function ganar(i){const q=G.players[i];G.gana=i;G.estado="fin";if(i===G.i){q.s+=G.acc;G.acc=0}}
+/* Devuelve el texto que se muestra debajo de la ruleta */
+function aplicar(o){
+  const p=G.players[G.i];
+  if(G.regalo==="robo"){
+    const q=G.players[o.i],n=Math.min(2,q.s);q.s-=n;p.s+=n;G.regalo=false;G.estado="juega";G.tipo="good";
+    G.msg=`${p.n} le roba ${n} punto${n===1?"":"s"} a ${q.n}`;
+    if(p.s+G.acc>=META)ganar(G.i);
+    return `¡${n} punto${n===1?"":"s"} menos para ${q.n}! 🦹`;
+  }
+  if(G.regalo){
+    const q=G.players[o.i];q.s+=3;G.regalo=false;G.estado="juega";G.tipo="good";
+    G.msg=`${p.n} le regala 3 puntos a ${q.n}`;
+    if(q.s>=META)ganar(o.i);
+    return `¡3 puntos para ${q.n}! 🎁`;
+  }
+  if(o.k==="robo"){
+    if(!G.players.some((q,i)=>i!==G.i&&q.s>0)){G.estado="juega";G.msg="No hay puntos para robar todavía";G.tipo="";return "Nadie tiene puntos para robar 🙃"}
+    G.regalo="robo";return "¡Robo! Escojan la víctima con la ruleta 🦹";
+  }
+  if(o.k==="regala"){G.regalo="regala";return "¡Regala 3 puntos a otro equipo! 🎁"}
+  if(o.k==="pierde"){
+    const perd=G.acc;G.acc=0;G.estado="cierre";G.tipo="bad";
+    G.msg=perd?`Pierde el turno y ${perd} punto${perd===1?"":"s"} de la ronda`:"Pierde el turno";
+    return "¡Pierde el turno y lo de la ronda! 💥";
+  }
+  if(o.k==="planta"){
+    const g=G.acc;p.s+=g;G.acc=0;G.estado="cierre";G.tipo="good";
+    G.msg=`${p.n} se planta: suma ${g} y queda con ${p.s}`;
+    return g?`Se acaba el turno y guarda ${g} ✋`:"Se acaba el turno ✋";
+  }
+  G.estado="juega";
+  if(o.x>0)G.acc+=o.x;
+  else{const d=Math.min(-o.x,G.acc);G.acc-=d;p.s=Math.max(0,p.s-(-o.x-d))}
+  G.msg=o.x>0?`La ruleta suma ${o.x}`:`La ruleta resta ${-o.x}`;G.tipo=o.x>0?"good":"bad";
+  if(p.s+G.acc>=META)ganar(G.i);
+  return o.x>0?`¡Suma ${o.x}! 🎉`:`¡Resta ${-o.x}! 😅`;
+}
+function girar(){
+  if(!G||G.estado!=="ruleta"||girando)return;
+  girando=true;$("bGirar").disabled=true;
+  const l=casillas(),k=Math.floor(Math.random()*l.length),paso=360/l.length;
+  const destino=(360-(k+.5)*paso)%360;
+  GIRO+=1800+((destino-GIRO%360)+360)%360;
+  $("rueda").style.transform=`rotate(${GIRO}deg)`;
+  setTimeout(()=>{
+    $("res").textContent=aplicar(l[k]);
+    $("bGirar").classList.add("hide");$("bSeguir").classList.remove("hide");
+    pintar();
+  },3300);
+}
+function cerrar(){girando=false;$("velo").classList.add("hide");pintar()}
+function avanzar(){
+  G.i=(G.i+1)%G.players.length;if(G.i===0)G.vuelta++;
+  G.acc=0;G.tiradas=[];G.estado="juega";G.msg="";G.tipo="";
+}
+function siguiente(){if(!G||G.estado!=="cierre")return;anotar();avanzar();pintar()}
+function saltar(){if(!G||G.estado!=="juega"||G.tiradas.length)return;anotar();avanzar();pintar()}
+function deshacer(){if(girando||!HIST.length)return;G=JSON.parse(HIST.pop());pintar()}
+function reiniciar(){
+  const b=$("bReiniciar");
+  if(!seguro){b.textContent="¿Seguro? Toca otra vez";seguro=setTimeout(()=>{seguro=0;b.textContent="Reiniciar todo"},3000);return}
+  clearTimeout(seguro);seguro=0;b.textContent="Reiniciar todo";G=null;HIST=[];pintar();
+}
+function revancha(){const n=G.players.map(p=>({n:p.n,m:p.m}));G=nuevo(n);HIST=[];pintar()}
+
+function pintar(){
+  try{G?localStorage.setItem(KEY,JSON.stringify({G,HIST:HIST.slice(-60)})):localStorage.removeItem(KEY)}catch(e){}
+  $("setup").classList.toggle("hide",!!G);$("game").classList.toggle("hide",!G);
+  META=G?G.meta:+$("cMeta").value;$("metaTxt").textContent=META;
+  if(G)$("board").querySelector("h2").textContent=`Marcador · meta ${META}`;
+  const enRuleta=G&&(G.estado==="ruleta"||girando);
+  if(enRuleta&&$("velo").classList.contains("hide")){
+    dibujar();$("quien").textContent=G.regalo==="robo"?`¿A qué equipo le roban 2 puntos?`:G.regalo?`¿Qué equipo recibe los 3 puntos?`:`¡6! Ruleta para ${G.players[G.i].n}`;$("res").textContent="";
+    $("bGirar").disabled=false;$("bGirar").classList.remove("hide");$("bSeguir").classList.add("hide");
+  }
+  $("velo").classList.toggle("hide",!enRuleta);
+  if(!G)return;
+  const p=G.players[G.estado==="fin"?G.gana??G.i:G.i],fin=G.estado==="fin",juega=G.estado==="juega";
+  $("juego").style.display=fin?"none":"contents";$("fin").classList.toggle("hide",!fin);
+  $("fase").textContent=`Vuelta ${G.vuelta} · Sigue: ${G.players[(G.i+1)%G.players.length].n}`;
+  $("jug").textContent=p.n;$("lanza").textContent=p.m.length?`🎲 Tira: ${p.m[(G.vuelta-1)%p.m.length]}`:"";$("total").textContent=p.s;$("acc").textContent=G.acc;
+  $("tiradas").textContent=G.tiradas.length?`Tiradas: ${G.tiradas.join(" · ")}`+(G.acc?` — si se planta queda con ${p.s+G.acc}`:""):`Le faltan ${META-p.s} para ganar`;
+  $("msg").textContent=G.msg;$("msg").className=G.tipo;$("msg").classList.toggle("hide",!G.msg);
+  $("ayuda").classList.toggle("hide",!juega);$("dados").classList.toggle("hide",!juega);
+  $("bPlantar").classList.toggle("hide",!juega);$("bPlantar").disabled=!G.tiradas.length;
+  $("next").classList.toggle("hide",G.estado!=="cierre");
+  $("bSaltar").classList.toggle("hide",!juega||!!G.tiradas.length);
+  $("bDeshacer").disabled=!HIST.length;
+  /* marcador ordenado por puntaje; los empates conservan el orden de los turnos y comparten puesto */
+  const tabla=G.players.map((q,i)=>({q,i})).sort((a,b)=>b.q.s-a.q.s||a.i-b.i);
+  $("rows").innerHTML=tabla.map(({q,i})=>`<div class="row ${!fin&&i===G.i?"cur":""}"><em>${1+tabla.filter(x=>x.q.s>q.s).length}.</em><span>${esc(q.n)}</span><b>${q.s}</b><div class="barra"><i style="width:${Math.min(100,q.s/META*100)}%"></i></div></div>`).join("");
+  const c=$("rows").querySelector(".cur");if(c){const b=$("board"),r=c.getBoundingClientRect(),R=b.getBoundingClientRect();if(r.bottom>R.bottom||r.top<R.top)b.scrollTop+=r.top-R.top-R.height/2}
+  if(fin){
+    const orden=[...G.players].sort((a,b)=>b.s-a.s);
+    $("fin").innerHTML=`<div class="t">EQUIPO CAMPEÓN</div><div class="n">${esc(p.n)}</div><div style="font-size:4rem">🏆</div>
+     <p style="font:700 1.5rem Georgia,serif">${p.s} puntos</p>
+     <p style="opacity:.85">${orden.slice(1,3).map((q,i)=>`${i+2}.º ${esc(q.n)} (${q.s})`).join(" · ")}</p>
+     <p class="ctl"><button onclick="revancha()">Jugar otra vez</button></p>`;
+  }
+}
+document.addEventListener("keydown",e=>{
+  if(!G||e.repeat||/^(TEXTAREA|INPUT|BUTTON)$/.test(e.target.tagName)&&(e.key==="Enter"||e.code==="Space"))return;
+  if(G.estado==="ruleta"||girando){
+    if(e.code==="Space"||e.key==="Enter"){e.preventDefault();$("bSeguir").classList.contains("hide")?girar():cerrar()}
+    return;
+  }
+  if(/^[1-6]$/.test(e.key))dado(+e.key);
+  else if(e.key==="Enter")plantar();
+  else if(e.code==="Space"||e.key.toLowerCase()==="n"){e.preventDefault();siguiente()}
+  else if(e.key==="Backspace"){e.preventDefault();deshacer()}
+});
+try{const g=JSON.parse(localStorage.getItem(KEY));if(g&&g.G){G=g.G;HIST=g.HIST||[]}}catch(e){}
+pintar();
+</script>
+</body>
+</html>
