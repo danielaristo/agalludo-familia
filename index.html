@@ -163,8 +163,8 @@ select{font:inherit;padding:4px 10px;border-radius:8px}
 const MALOS=[1], KEY="familiaAgalludoEquipos";
 const VERDE="#3f7d3a",ROJO="#c0392b";
 const PREMIOS=[
-  {t:"+1",x:1,c:VERDE},{t:"−1",x:-1,c:ROJO},{t:"+2",x:2,c:VERDE},{t:"−2",x:-2,c:ROJO},
-  {t:"Regala 3",k:"regala",c:"#8a6d0f"},{t:"Robo",k:"robo",c:"#6b3f80"},{t:"−3",x:-3,c:ROJO},{t:"Pierde",k:"pierde",c:"#222"},{t:"Planta",k:"planta",c:"#24577a"}];
+  {t:"+1",x:1,c:VERDE},{t:"−1",x:-1,c:ROJO},{t:"+2",x:2,c:VERDE},{t:"Total −1",k:"total",x:1,c:"#a0522d"},{t:"−2",x:-2,c:ROJO},
+  {t:"Regala 3",k:"regala",c:"#8a6d0f"},{t:"Robo",k:"robo",c:"#6b3f80"},{t:"−3",x:-3,c:ROJO},{t:"Otra vez",k:"otra",c:"#0f7c7c"},{t:"Pierde",k:"pierde",c:"#222"},{t:"Total −2",k:"total",x:2,c:"#a0522d"},{t:"Planta",k:"planta",c:"#24577a"}];
 let META=40, GIRO=0, girando=false;
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const $=id=>document.getElementById(id);
@@ -232,6 +232,12 @@ function aplicar(o){
     G.msg=`${p.n} le regala 3 puntos a ${q.n}`;
     if(q.s>=META)ganar(o.i);
     return `¡3 puntos para ${q.n}! 🎁`;
+  }
+  if(o.k==="otra")return "¡Vuelve a girar! 🔁";
+  if(o.k==="total"){
+    const n=Math.min(o.x,p.s);p.s-=n;G.estado="juega";G.tipo="bad";
+    G.msg=n?`La ruleta resta ${n} de los puntos guardados`:"No hay puntos guardados para restar";
+    return n?`¡Resta ${n} del total! 😱`:"No tiene puntos guardados 😌";
   }
   if(o.k==="robo"){
     if(!G.players.some((q,i)=>i!==G.i&&q.s>0)){G.estado="juega";G.msg="No hay puntos para robar todavía";G.tipo="";return "Nadie tiene puntos para robar 🙃"}
